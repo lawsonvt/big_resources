@@ -5,6 +5,7 @@ library(plyr)
 library(dplyr)
 library(openxlsx)
 
+print("Made it here")
 
 #root_dir <- "/Users/mjl3p/Documents/projects/gaultierlab/shreyas_gujar/snRNASeq/"
 root_dir <- "/home/mjl3p/projects/gaultierlab/shreyas_gujar/snRNASeq/"
