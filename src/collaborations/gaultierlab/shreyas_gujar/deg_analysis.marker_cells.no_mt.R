@@ -4,7 +4,11 @@ library(DESeq2)
 library(plyr)
 library(dplyr)
 library(openxlsx)
-
+library(ggplot2)
+library(ggrepel)
+library(snakecase)
+library(cowplot)
+library(gtools)
 
 #root_dir <- "/Users/mjl3p/Documents/projects/gaultierlab/shreyas_gujar/snRNASeq/"
 root_dir <- "/home/mjl3p/projects/gaultierlab/shreyas_gujar/snRNASeq/"
@@ -136,59 +140,59 @@ saveRDS(de_results,
 
 # Make Volcano plots -----------------------------------------------------------
 
-# volcano_dir <- paste0(out_dir, "volcano_plots.cell_types/")
-# 
-# dir.create(volcano_dir, showWarnings = F)
-# 
-# 
-# top_genes <- 25
-# 
-# volcano_plot_list <-  lapply(names(de_results), function(cell) {
-#   
-#   print(cell)
-#   
-#   subset <- de_results[[cell]]
-#   
-#   subset$log_p <- -log10(subset$pvalue)
-#   
-#   subset_sig <- subset[subset$padj < 0.05 &
-#                          abs(subset$log2FoldChange) > 0.5,]
-#   
-#   subset_top <- subset_sig[1:top_genes,]
-#   
-#   if (any(is.na(subset_top$gene))) {
-#     subset_top <- subset_top[!is.na(subset_top$gene),]
-#   }
-#   
-#   logp_thresh <- min(subset_sig$log_p)
-#   
-#   p1 <- ggplot(subset,
-#                aes(x=log2FoldChange,
-#                    y=log_p)) +
-#     geom_point(alpha=0.4, color="black") +
-#     geom_hline(yintercept = logp_thresh,
-#                color="red", linetype=2) +
-#     geom_vline(xintercept = 0.5,
-#                color="red", linetype=2) +
-#     geom_vline(xintercept = -0.5,
-#                color="red", linetype=2) +
-#     geom_point(data=subset_sig,
-#                color="red") +
-#     geom_text_repel(data=subset_top,
-#                     aes(label=gene),
-#                     color="red", size=2.5,
-#                     max.overlaps = 50) +
-#     theme_bw() +
-#     labs(x="Log2 Fold Change", y="-log10(P-Value)", title=cell,
-#          subtitle=unique(subset$comparison))
-#   p1
-#   ggsave(paste0(volcano_dir, to_snake_case(cell), ".volcano_plot.png"), width=5, height=6)
-#   
-#   return(p1)
-# })
-# 
-# plot_grid(plotlist = volcano_plot_list, ncol = 3)
-# ggsave(paste0(out_dir, "total_volcanoes.png"), width=10, height=9)
+volcano_dir <- paste0(out_dir, "volcano_plots.cell_types/")
+
+dir.create(volcano_dir, showWarnings = F)
+
+
+top_genes <- 25
+
+volcano_plot_list <-  lapply(names(de_results), function(cell) {
+
+  print(cell)
+
+  subset <- de_results[[cell]]
+
+  subset$log_p <- -log10(subset$pvalue)
+
+  subset_sig <- subset[subset$padj < 0.05 &
+                         abs(subset$log2FoldChange) > 0.5,]
+
+  subset_top <- subset_sig[1:top_genes,]
+
+  if (any(is.na(subset_top$gene))) {
+    subset_top <- subset_top[!is.na(subset_top$gene),]
+  }
+
+  logp_thresh <- min(subset_sig$log_p)
+
+  p1 <- ggplot(subset,
+               aes(x=log2FoldChange,
+                   y=log_p)) +
+    geom_point(alpha=0.4, color="black") +
+    geom_hline(yintercept = logp_thresh,
+               color="red", linetype=2) +
+    geom_vline(xintercept = 0.5,
+               color="red", linetype=2) +
+    geom_vline(xintercept = -0.5,
+               color="red", linetype=2) +
+    geom_point(data=subset_sig,
+               color="red") +
+    geom_text_repel(data=subset_top,
+                    aes(label=gene),
+                    color="red", size=2.5,
+                    max.overlaps = 50) +
+    theme_bw() +
+    labs(x="Log2 Fold Change", y="-log10(P-Value)", title=cell,
+         subtitle=unique(subset$comparison))
+  p1
+  ggsave(paste0(volcano_dir, to_snake_case(cell), ".volcano_plot.png"), width=5, height=6)
+
+  return(p1)
+})
+
+plot_grid(plotlist = volcano_plot_list, ncol = 3)
+ggsave(paste0(out_dir, "total_volcanoes.png"), width=10, height=9)
 
 # # inspect the results
 # 
