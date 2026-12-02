@@ -10,8 +10,8 @@ library(snakecase)
 library(cowplot)
 library(gtools)
 
-root_dir <- "/Users/mjl3p/Documents/projects/gaultierlab/shreyas_gujar/snRNASeq/"
-#root_dir <- "/home/mjl3p/projects/gaultierlab/shreyas_gujar/snRNASeq/"
+#root_dir <- "/Users/mjl3p/Documents/projects/gaultierlab/shreyas_gujar/snRNASeq/"
+root_dir <- "/home/mjl3p/projects/gaultierlab/shreyas_gujar/snRNASeq/"
 
 out_dir <- paste0(root_dir, "results/deg_analysis.marker_cells.no_mt/")
 dir.create(out_dir, showWarnings = F)
