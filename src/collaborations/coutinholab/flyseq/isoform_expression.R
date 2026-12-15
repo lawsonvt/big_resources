@@ -36,17 +36,30 @@ trans_txi <- tximport(quant_files, type="salmon", txOut = T,
 trans_tpm <- trans_txi$abundance
 trans_counts <- trans_txi$counts
 
+# gene counts
+
+gene_txi <- tximport(quant_files, type="salmon", txOut = F,
+                      tx2gene = tx2gene[,c("transcript_id","gene_id")])
+
+
+gene_tpm <- gene_txi$abundance
+gene_counts <- gene_txi$counts
+
 # plot out orion TPM scores
 
 orion_transcripts <- tx2gene[tx2gene$gene_symbol == "orion",]$transcript_id
 
 orion_tpm <- trans_tpm[orion_transcripts,]
+orion_counts <- trans_counts[orion_transcripts,]
 
 orion_isoform_fraction <- orion_tpm[orion_transcripts[1],] / (orion_tpm[orion_transcripts[1],] +
                                                                 orion_tpm[orion_transcripts[2],])
 
 orion_tpm_long <- melt(orion_tpm)
 colnames(orion_tpm_long) <- c("transcript_id","sample","tpm")
+
+orion_counts_long <- melt(orion_counts)
+colnames(orion_counts_long) <- c("transcript_id","sample","count")
 
 orion_tpm_long$condition <- gsub("[0-9]+", "", orion_tpm_long$sample)
 
@@ -89,10 +102,111 @@ write.xlsx(list(tpm=orion_tpm_long,
      paste0(out_dir, "orion_isoform_expression.xlsx"),
      colWidths="auto")
 
+# make z scores for trans TPMs
+
+trans_tpm_z <- scale(trans_tpm)
+
+colMeans(trans_tpm)
+
+orion_tpm_z <- trans_tpm_z[orion_transcripts,]
+
+
+# code from cluade to test for lower transcript being above background
 
 
 
+library(tidyverse)
 
+tx_ids <- c("FBtr0071130", "FBtr0071129")      # high and low transcripts
+gene   <- "FBgn0027280"                 # their gene ID (as it appears in rownames(gene_counts))
+
+samples <- c("ECon1","ECon2","ECon3")
+
+# Summary table
+summ <- purrr::map_dfr(tx_ids, function(id) {
+  tibble(
+    transcript = id,
+    sample     = samples,
+    counts     = trans_counts[id, samples],
+    gene_counts = gene_counts[gene, samples],
+    tpm        = trans_tpm[id, samples],
+    gene_tpm   = gene_tpm[gene, samples],
+    prop_counts = trans_counts[id, samples] / gene_counts[gene, samples],
+#    prop_tpm = trans_tpm[id,samples] / gene_tpm[gene,samples],
+    # percentile among transcripts with TPM > 0 in that sample
+    pctile = sapply(samples, function(s) {
+      x <- trans_tpm[, s]; x <- x[x > 0]
+      mean(x <= trans_tpm[id, s]) * 100
+    })
+  )
+})
+
+summ <- bind_rows(lapply(tx_ids, function(id) {
+  
+  data.frame(transcript = id,
+  sample     = samples,
+  counts     = trans_counts[id, samples],
+  gene_counts = gene_counts[gene, samples],
+  proportion_counts = trans_counts[id, samples] / gene_counts[gene, samples],
+  tpm        = trans_tpm[id, samples],
+  gene_tpm   = gene_tpm[gene, samples],
+  proportion_tpm = trans_tpm[id,samples] / gene_tpm[gene,samples],
+  expression_percentile = sapply(samples, function(s) {
+    x <- trans_tpm[, s]; x <- x[x > 0]
+    mean(x <= trans_tpm[id, s]) * 100
+  }))
+}))
+
+write.xlsx(summ, paste0(out_dir, "orion_isoform_expression_stats.xlsx"),
+           colWidths="auto")
+
+
+# Pass/fail per criterion
+summ %>%
+  group_by(transcript) %>%
+  summarise(
+    n_counts_ge10 = sum(counts >= 10),
+    n_tpm_ge1     = sum(tpm >= 1),
+    n_prop_ge5pct = sum(prop_counts >= 0.05),
+    median_counts = median(counts),
+    median_prop   = median(prop_counts),
+    median_pctile = median(pctile)
+  )
+
+# Per-sample fold change, high vs. low
+summ %>%
+  select(transcript, sample, tpm) %>%
+  pivot_wider(names_from = transcript, values_from = tpm) %>%
+  mutate(log2FC = log2((ISO_A + 0.01) / (ISO_B + 0.01)))
+
+# Figures
+
+# 1. Genome-wide context: density of expressed transcripts with your two marked
+long_tpm <- as_tibble(trans_tpm[,samples], rownames = "tx") %>%
+  pivot_longer(-tx, names_to = "sample", values_to = "tpm") %>%
+  filter(tpm > 0)
+
+
+
+marks <- summ %>% mutate(x = log2(tpm + 1))
+
+ggplot(long_tpm, aes(log2(tpm + 1))) +
+  geom_density(fill = "grey85") +
+  geom_vline(data = marks, aes(xintercept = x, color = transcript), linetype = 2) +
+  geom_vline(xintercept = 1, color = "grey40") +   # TPM = 1
+  facet_wrap(~sample) + theme_bw()
+ggsave(paste0(out_dir, "expression_density_plots.png"), width=7, height=4)
+
+
+# 2. Paired expression
+ggplot(summ, aes(transcript, log2(tpm + 1), group = sample)) +
+  geom_line(color = "grey60") + geom_point(size = 3) +
+  geom_hline(yintercept = 1, linetype = "dashed") + theme_bw()
+
+# 3. Read support (log scale, threshold at 10)
+ggplot(summ, aes(sample, counts, fill = transcript)) +
+  geom_col(position = "dodge") + geom_hline(yintercept = 10, linetype = "dashed") +
+  scale_y_log10() + theme_bw()
 
 
 
