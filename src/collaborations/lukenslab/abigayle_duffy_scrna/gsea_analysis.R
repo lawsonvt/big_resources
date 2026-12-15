@@ -9,10 +9,10 @@ library(cowplot) # combining plots
 
 # Initial setup ----------------------------------------------------------------
 
-root_dir <- "~/Documents/projects/lukenslab/abigayle_duffy/"
+root_dir <- "/Users/mjl3p/Documents/projects/harrislab/x1247-GEX/"
 
 # create output directory for results
-out_dir <- paste0(root_dir, "results/gsea_analysis/")
+out_dir <- paste0(root_dir, "results/total.gsea_analysis/")
 dir.create(out_dir, showWarnings = F)
 
 # Load in msigdbr and get gene sets --------------------------------------------
