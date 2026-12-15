@@ -88,6 +88,8 @@ ggsave(paste0(out_dir, "endothelial_total_cluster.per_cluster_sample_counts.png"
 
 # try reclustering
 
+
+
 endo_seu <- RunPCA(endo_seu, npcs = 50)
 
 

@@ -64,19 +64,21 @@ group2_genes <- c("B2m",
 group2_genes %in% rownames(endo_seu)
 
 VlnPlot(endo_seu, features = group2_genes, ncol=2)
-ggsave(paste0(out_dir, "group2_violin_plots.png"),  width=8, height=7)
+ggsave(paste0(out_dir, "group2_violin_plots.png"),  width=10, height=5)
 
 DotPlot(endo_seu, features=group2_genes) + labs(x=NULL, y=NULL)
-ggsave(paste0(out_dir, "group2_dot_plots.png"), width=6, height=5, bg="white")
+ggsave(paste0(out_dir, "group2_dot_plots.png"), width=4, height=5, bg="white")
 
 
 FeaturePlot(endo_seu, features = group2_genes, reduction="umap.endothelial_pca", ncol=2)
-ggsave(paste0(out_dir, "group2_umap.png"), width=12, height=8)
+ggsave(paste0(out_dir, "group2_umap.png"), width=10, height=4)
 
 FeaturePlot(endo_seu, features = group2_genes, 
             reduction = "umap.endothelial_pca",
             split.by="condition")
-ggsave(paste0(out_dir, "group2_umap.per_condition.png"), width=12, height=12)
+ggsave(paste0(out_dir, "group2_umap.per_condition.png"), width=10, height=8)
+
+VlnPlot(endo_seu, features = group2_genes, ncol=1, split.by = "condition")
 
 # group 3!
 group3_genes <- c("Stat1","Ciita", "Icam1", "Vcam1")
@@ -84,7 +86,7 @@ group3_genes <- c("Stat1","Ciita", "Icam1", "Vcam1")
 group3_genes %in% rownames(endo_seu)
 
 VlnPlot(endo_seu, features = group3_genes, ncol=2)
-ggsave(paste0(out_dir, "group3_violin_plots.png"),  width=8, height=7)
+ggsave(paste0(out_dir, "group3_violin_plots.png"),  width=10, height=7)
 
 DotPlot(endo_seu, features=group3_genes) + labs(x=NULL, y=NULL)
 ggsave(paste0(out_dir, "group3_dot_plots.png"), width=6, height=5, bg="white")
