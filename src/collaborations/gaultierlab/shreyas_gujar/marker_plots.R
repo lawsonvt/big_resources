@@ -254,5 +254,7 @@ ggplot(condition_cell_counts,
 ggsave(paste0(out_dir, "condition_cell_counts.png"), width=8, height=7)
 
 
+# do same for cassia cell types
+
 
 
