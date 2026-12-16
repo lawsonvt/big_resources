@@ -101,6 +101,33 @@ ggplot(sample_cell_counts,
   labs(y=NULL, x="Proportion of Cells Per Sample", fill=NULL)
 ggsave(paste0(out_dir, "nonimmune_cell_sample_cell_proportions.png"), width=7, height=5)
 
+# same for condition
+
+total_condition_counts <- as.data.frame(table(nonimmune_metadata$condition))
+colnames(total_condition_counts) <- c("condition","total_count")
+
+condition_cell_counts <- as.data.frame(table(nonimmune_metadata$condition,
+                                          nonimmune_metadata$nonimmune_cell_type))
+colnames(condition_cell_counts) <- c("condition", "cell", "cell_count")
+
+condition_cell_counts <- merge(condition_cell_counts,
+                            total_condition_counts,
+                            by="condition")
+
+condition_cell_counts$proportion <- condition_cell_counts$cell_count / condition_cell_counts$total_count
+
+condition_cell_counts <- condition_cell_counts[order(condition_cell_counts$proportion),]
+condition_cell_counts$cell <- factor(as.character(condition_cell_counts$cell),
+                                  levels=unique(as.character(condition_cell_counts$cell)))
+
+ggplot(condition_cell_counts,
+       aes(x=proportion,
+           y=condition,
+           fill=cell)) +
+  geom_bar(stat = "identity", color="black") +
+  theme_bw() +
+  labs(y=NULL, x="Proportion of Cells Per Condition", fill=NULL)
+ggsave(paste0(out_dir, "nonimmune_cell_condition_cell_proportions.png"), width=7, height=3)
 
 
 

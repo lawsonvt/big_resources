@@ -14,6 +14,7 @@ dir.create(out_dir, showWarnings = F, recursive = T)
 
 markers_df <- read.xlsx(paste0(root_dir, "202609 immune nonimmune cell classification.expanded.xlsx"),
                         sheet = 3)
+markers_df$OPC.marker.gene <- trimws(markers_df$OPC.marker.gene)
 
 # load in seurat object
 seu_obj <- LoadSeuratRds(paste0(root_dir, "results/immune_cell_split/subclustering_opc.round2/subset_opc.seurat.RDS"))
@@ -31,7 +32,7 @@ FeaturePlot(seu_obj,
             features = markers_df,
             reduction = "umap.opc_pca",
             ncol=5)
-ggsave(paste0(out_dir, "total_gene_expression_umap.png"), width=16, height=9)
+ggsave(paste0(out_dir, "total_gene_expression_umap.png"), width=17, height=12)
 
 # make directory for the individ plots
 plot_dir <- paste0(out_dir, "marker_plots/")
@@ -83,6 +84,33 @@ ggplot(sample_cell_counts,
   labs(y=NULL, x="Proportion of Cells Per Sample", fill=NULL)
 ggsave(paste0(out_dir, "opc_sample_cell_proportions.png"), width=7, height=5)
 
+# condition
+
+total_condition_counts <- as.data.frame(table(metadata$condition))
+colnames(total_condition_counts) <- c("condition","total_count")
+
+condition_cell_counts <- as.data.frame(table(metadata$condition,
+                                          metadata$cell_type))
+colnames(condition_cell_counts) <- c("condition", "cell", "cell_count")
+
+condition_cell_counts <- merge(condition_cell_counts,
+                            total_condition_counts,
+                            by="condition")
+
+condition_cell_counts$proportion <- condition_cell_counts$cell_count / condition_cell_counts$total_count
+
+condition_cell_counts <- condition_cell_counts[order(condition_cell_counts$proportion),]
+condition_cell_counts$cell <- factor(as.character(condition_cell_counts$cell),
+                                  levels=unique(as.character(condition_cell_counts$cell)))
+
+ggplot(condition_cell_counts,
+       aes(x=proportion,
+           y=condition,
+           fill=cell)) +
+  geom_bar(stat = "identity", color="black") +
+  theme_bw() +
+  labs(y=NULL, x="Proportion of Cells Per Condition", fill=NULL)
+ggsave(paste0(out_dir, "opc_condition_cell_proportions.png"), width=7, height=3)
 
 
 
